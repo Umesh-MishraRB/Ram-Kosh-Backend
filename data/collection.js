@@ -1,0 +1,80 @@
+const lectures = [
+  {
+    title: "Introduction to Jyotish Shastra",
+    description: "Understanding the fundamentals of Vedic astrology.",
+    categorySlug: "jyotish",
+    author: "Umesh",
+    media: {
+      provider: "backblaze",
+      objectKey: "Day+-+84+%E0%A4%AA%E0%A4%82%E0%A4%9A%E0%A4%BE%E0%A4%82%E0%A4%97+%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%BE%E0%A4%A8_720p60.mp4",
+      contentType: "video",
+    },
+    thumbnail: "",
+    durationSeconds: 0,
+    order: 1,
+    isPublished: false,
+  },
+  {
+    title: "Vivah Sanskar Vidhi",
+    description: "Understanding the traditional rituals of Hindu marriage.",
+    categorySlug: "vivah",
+    author: "Umesh",
+    media: {
+      provider: "backblaze",
+      objectKey: "Day+100+%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9+%E0%A4%AE%E0%A5%81%E0%A4%B9%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A4+%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%B0%E0%A4%A3.mp4",
+      contentType: "video",
+    },
+    thumbnail: "",
+    durationSeconds: 0,
+    order: 1,
+    isPublished: false,
+  },
+  {
+    title: "Vivah Sanskar Vidhi",
+    description: "Understanding the traditional rituals of Hindu marriage.",
+    categorySlug: "vivah",
+    author: "Umesh",
+    media: {
+      provider: "backblaze",
+      objectKey: "Day+100+%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9+%E0%A4%AE%E0%A5%81%E0%A4%B9%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A4+%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%B0%E0%A4%A3.mp4",
+      contentType: "video",
+    },
+    thumbnail: "",
+    durationSeconds: 0,
+    order: 1,
+    isPublished: false,
+  },
+  {
+    title: "Vivah Sanskar Vidhi",
+    description: "Understanding the traditional rituals of Hindu marriage.",
+    categorySlug: "vivah",
+    author: "Umesh",
+    media: {
+      provider: "backblaze",
+      objectKey: "Day+100+%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9+%E0%A4%AE%E0%A5%81%E0%A4%B9%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A4+%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%B0%E0%A4%A3.mp4",
+      contentType: "video",
+    },
+    thumbnail: "",
+    durationSeconds: 0,
+    order: 1,
+    isPublished: false,
+  },
+  {
+    title: "Vivah Sanskar Vidhi",
+    description: "Understanding the traditional rituals of Hindu marriage.",
+    categorySlug: "vivah",
+    author: "Umesh",
+    media: {
+      provider: "backblaze",
+      objectKey: "Day+100+%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9+%E0%A4%AE%E0%A5%81%E0%A4%B9%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A4+%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%B0%E0%A4%A3.mp4",
+      contentType: "video",
+    },
+    thumbnail: "",
+    durationSeconds: 0,
+    order: 1,
+    isPublished: false,
+  },
+  
+];
+
+export default lectures;
