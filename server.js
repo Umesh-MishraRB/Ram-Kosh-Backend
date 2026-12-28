@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import session from 'express-session';
 
 
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, RestoreRequest$ } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import passport from 'passport';
 import Category from './models/Categories.js';
@@ -18,11 +18,11 @@ import cors from "cors"
 app.use(cors())
 
 app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'change-me',
-    resave: false,
-    saveUninitialized: false,
-  })
+    session({
+        secret: process.env.SESSION_SECRET || 'change-me',
+        resave: false,
+        saveUninitialized: false,
+    })
 );
 
 app.use(passport.initialize())
@@ -53,31 +53,31 @@ const toObjectKey = (key) => {
     return /%[0-9A-F]{2}/i.test(name) ? decodeURIComponent(name.replace(/\+/g, " ")) : name
 }
 const ensureAuth = (req, res, next) => {
-  if (req.isAuthenticated()) {
-    return next(); 
-  }
- res.redirect('http://localhost:5173/Login')
-        
+    if (req.isAuthenticated()) {
+        return next();
+    }
+    res.redirect('http://localhost:5173/Login')
+
 };
 
 
-app.get("/",(req, res)=>{
-   res.send("The Server is running...")
+app.get("/", (req, res) => {
+    res.send("The Server is running...")
 })
 
-app.get("/api/category",async (req, res) => {
+app.get("/api/category", async (req, res) => {
     try {
 
         const all_category = await Category.find({})
         res.status(201).json(all_category)
     }
     catch (error) {
-        res.status.json({ error: error.message })
+        res.status(204).json({ error: error.message })
     }
 })
 
 
-app.get("/api/category/:category_name/:media_type",async (req, res) => {
+app.get("/api/category/:category_name/:media_type", async (req, res) => {
 
 
     try {
@@ -101,30 +101,72 @@ app.get("/api/category/:category_name/:media_type",async (req, res) => {
             )
             res.status(201).json(VideoWithActiveURLs)
         }
-        else{
-            all_content ? res.status(201).json(all_content) : res.status(204).json({message: "Data is yet not uploaded"})
+        else {
+            all_content ? res.status(201).json(all_content) : res.status(204).json({ message: "Data is yet not uploaded" })
         }
 
     }
     catch (error) {
-        console.log({ error: error.message})
+        console.log({ error: error.message })
     }
 
 
 })
 app.get('/auth/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] }));
- 
-app.get('/auth/google/callback', 
-  passport.authenticate(
-    'google', 
-    { failureRedirect: 'http://localhost:5173/Login', 
-      successRedirect: 'http://localhost:5173/home'
-    }),
+    passport.authenticate('google', { scope: ['profile', 'email'] }));
 
-  function(req, res) {
-    res.redirect('/');
-  });
+app.get('/auth/google/callback',
+    passport.authenticate(
+        'google',
+        {
+            // failureRedirect: 'http://localhost:5173/Login',
+            
+            successRedirect: 'http://localhost:5173/home'
+        }),
+
+    function (req, res) {
+        console.log(req)
+    });
+
+app.post('/api/auth/logout', (req, res) => {
+
+    req.logout((err) => {
+
+        if (err) {
+            return res.status(500).json({
+                message: 'Logout failed'
+            });
+        }
+
+        req.session.destroy((err) => {
+
+            if (err) {
+                return res.status(500).json({
+                    message: 'Session destruction failed'
+                });
+            }
+
+            res.clearCookie('connect.sid');
+
+            return res.status(200).json({
+                message: 'Logout success'
+            });
+
+        });
+
+    });
+
+});
+
+app.get("/api/auth/me", (req, res) => {
+
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ authenticated: false });
+  }
+
+  return res.json({ authenticated: true, user: req.user });
+  
+});
 
 
 app.listen(3000, () => {
