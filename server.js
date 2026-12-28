@@ -1,14 +1,34 @@
-import express from 'express'
+import 'dotenv/config'; // MUST be line 1 so .env loads before ./auth/google.js
+import express from 'express';
 import mongoose from 'mongoose';
+import session from 'express-session';
+
+
+import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import passport from 'passport';
 import Category from './models/Categories.js';
 import Resource from './models/Lectures.js';
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import 'dotenv/config'
+import './auth/google.js';
+
 const app = express()
 
 import cors from "cors"
+
 app.use(cors())
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'change-me',
+    resave: false,
+    saveUninitialized: false,
+  })
+);
+
+app.use(passport.initialize())
+
+app.use(passport.session())
+
 // The database is connected to the server globally 
 await mongoose.connect('mongodb://127.0.0.1/ramkosh-media')
     .then(() => console.log("Connected!"))
@@ -32,11 +52,20 @@ const toObjectKey = (key) => {
     // Only URL-encoded keys contain %XX; in those, "+" stands for a space
     return /%[0-9A-F]{2}/i.test(name) ? decodeURIComponent(name.replace(/\+/g, " ")) : name
 }
+const ensureAuth = (req, res, next) => {
+  if (req.isAuthenticated()) {
+    return next(); 
+  }
+ res.redirect('http://localhost:5173/Login')
+        
+};
+
+
 app.get("/",(req, res)=>{
    res.send("The Server is running...")
 })
 
-app.get("/api/category", async (req, res) => {
+app.get("/api/category",async (req, res) => {
     try {
 
         const all_category = await Category.find({})
@@ -48,7 +77,7 @@ app.get("/api/category", async (req, res) => {
 })
 
 
-app.get("/api/category/:category_name/:media_type", async (req, res) => {
+app.get("/api/category/:category_name/:media_type",async (req, res) => {
 
 
     try {
@@ -83,6 +112,19 @@ app.get("/api/category/:category_name/:media_type", async (req, res) => {
 
 
 })
+app.get('/auth/google',
+  passport.authenticate('google', { scope: ['profile', 'email'] }));
+ 
+app.get('/auth/google/callback', 
+  passport.authenticate(
+    'google', 
+    { failureRedirect: 'http://localhost:5173/Login', 
+      successRedirect: 'http://localhost:5173/home'
+    }),
+
+  function(req, res) {
+    res.redirect('/');
+  });
 
 
 app.listen(3000, () => {
