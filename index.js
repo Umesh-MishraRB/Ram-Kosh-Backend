@@ -12,7 +12,7 @@ import Resource from './models/Lectures.js';
 import './auth/google.js';
 
 const app = express()
-
+const port = process.env.PORT || 4000 
 import cors from "cors"
 
 app.use(cors());
