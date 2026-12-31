@@ -10,5 +10,9 @@
     "mongoose": "^9.13.6",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0"
+  },
+  "scripts":{
+    "dev": "node --watch index.js",
+    "start": "node index.js"
   }
 }

@@ -15,7 +15,7 @@ const app = express()
 
 import cors from "cors"
 
-app.use(cors())
+app.use(cors());
 
 app.use(
     session({
@@ -30,7 +30,7 @@ app.use(passport.initialize())
 app.use(passport.session())
 
 // The database is connected to the server globally 
-await mongoose.connect('mongodb://127.0.0.1/ramkosh-media')
+await mongoose.connect(process.env.MONGO_DB_URI) 
     .then(() => console.log("Connected!"))
     .catch((err) => console.error('Connection error:', err));
 
@@ -77,7 +77,7 @@ app.get("/api/category", async (req, res) => {
 })
 
 
-app.get("/api/category/:category_name/:media_type", async (req, res) => {
+app.get("/api/category/:category_name/:media_type", ensureAuth, async (req, res) => {
 
 
     try {
@@ -93,7 +93,7 @@ app.get("/api/category/:category_name/:media_type", async (req, res) => {
                     });
 
                     const signedUrl = await getSignedUrl(s3, command, {
-                        expiresIn: 86400,
+                        expiresIn: 7200,
                     })
 
                     return { ...video, videourl: signedUrl }
@@ -115,20 +115,17 @@ app.get("/api/category/:category_name/:media_type", async (req, res) => {
 app.get('/auth/google',
     passport.authenticate('google', { scope: ['profile', 'email'] }));
 
-app.get('/auth/google/callback',
-    passport.authenticate(
-        'google',
-        {
-            // failureRedirect: 'http://localhost:5173/Login',
-            
-            successRedirect: 'http://localhost:5173/home'
-        }),
+app.get(
+  "/auth/google/callback",
+  passport.authenticate("google", {
+    failureRedirect: "http://localhost:5173/login?login=failed",
+  }),
+  (req, res) => {
+    res.redirect("http://localhost:5173/login?login=success");
+  }
+)
 
-    function (req, res) {
-        console.log(req)
-    });
-
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout',ensureAuth, (req, res) => {
 
     req.logout((err) => {
 
