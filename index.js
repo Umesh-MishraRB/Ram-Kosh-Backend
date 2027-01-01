@@ -56,7 +56,7 @@ const ensureAuth = (req, res, next) => {
     if (req.isAuthenticated()) {
         return next();
     }
-    res.redirect('http://localhost:5173/Login')
+    res.redirect(`${FRONTEND_URL}/Login`)
 
 };
 
@@ -118,10 +118,10 @@ app.get('/auth/google',
 app.get(
   "/auth/google/callback",
   passport.authenticate("google", {
-    failureRedirect: "http://localhost:5173/login?login=failed",
+    failureRedirect: `${process.env.FRONTEND_URL}/login?login=failed`,
   }),
   (req, res) => {
-    res.redirect("http://localhost:5173/login?login=success");
+    res.redirect(`${process.env.FRONTEND_URL}/login?login=success`);
   }
 )
 
@@ -165,8 +165,8 @@ app.get("/api/auth/me", (req, res) => {
   
 });
 
-
-app.listen(3000, () => {
-    console.log('Server is running on http://localhost:3000')
+const PORT =process.env.PORT
+app.listen(PORT, () => {
+    console.log(`Server is running on ${PORT}` )
 })
 
