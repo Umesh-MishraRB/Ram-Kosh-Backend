@@ -118,10 +118,10 @@ app.get('/auth/google',
 app.get(
   "/auth/google/callback",
   passport.authenticate("google", {
-    failureRedirect: "http://localhost:5713/login?login=failed",
+    failureRedirect: "http://localhost:5173/login?login=failed",
   }),
   (req, res) => {
-    res.redirect("http://localhost:5713/login?login=success");
+    res.redirect("http://localhost:5173/login?login=success");
   }
 )
 
