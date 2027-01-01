@@ -1,3 +1,4 @@
+import 'dotenv/config'; 
 import Category from "./models/Categories.js";
 import lectures from "./data/collection.js";
 import categories from "./data/category.js";
@@ -5,7 +6,8 @@ import mongoose from "mongoose";
 import Resource from "./models/Lectures.js";
 
 
-await mongoose.connect('mongodb://127.0.0.1/ramkosh-media')
+
+await mongoose.connect(process.env.MONGO_DB_URI)
     .then(() => console.log("Connected!"))
     .catch((err) => console.error('Connection error:', err));
 

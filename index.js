@@ -12,7 +12,7 @@ import Resource from './models/Lectures.js';
 import './auth/google.js';
 
 const app = express()
-const port = process.env.PORT || 4000 
+
 import cors from "cors"
 
 app.use(cors());
@@ -118,10 +118,10 @@ app.get('/auth/google',
 app.get(
   "/auth/google/callback",
   passport.authenticate("google", {
-    failureRedirect: "https://ram-kosh-frontend.vercel.app/login?login=failed",
+    failureRedirect: "http://localhost:5713/login?login=failed",
   }),
   (req, res) => {
-    res.redirect("https://ram-kosh-frontend.vercel.app/login?login=success");
+    res.redirect("http://localhost:5713/login?login=success");
   }
 )
 
