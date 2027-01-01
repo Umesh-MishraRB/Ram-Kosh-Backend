@@ -3,7 +3,6 @@ import express from 'express';
 import mongoose from 'mongoose';
 import session from 'express-session';
 
-
 import { S3Client, GetObjectCommand, RestoreRequest$ } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import passport from 'passport';
@@ -56,7 +55,7 @@ const ensureAuth = (req, res, next) => {
     if (req.isAuthenticated()) {
         return next();
     }
-    res.redirect(`${FRONTEND_URL}/Login`)
+    res.redirect(`${process.env.FRONTEND_URL}/Login`)
 
 };
 
