@@ -14,31 +14,22 @@ const app = express()
 
 import cors from "cors"
 
-app.set("trust proxy", 1);
+app.use(cors());
+app.set('trust proxy', 1);
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || 'change-me',
+        resave: false,
+        saveUninitialized: false,
+    })
+);
 
-app.use(cors({
-    origin: "https://ramkosh.vercel.app",
-    credentials: true
-}));
+app.use(passport.initialize())
 
-app.use(session({
-    name: "ramkosh.sid",
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        secure: true,
-        sameSite: "lax",
-        maxAge: 24 * 60 * 60 * 1000
-    }
-}));
-
-app.use(passport.initialize());
-app.use(passport.session());
+app.use(passport.session())
 
 // The database is connected to the server globally 
-await mongoose.connect(process.env.MONGO_DB_URI)
+await mongoose.connect(process.env.MONGO_DB_URI) 
     .then(() => console.log("Connected!"))
     .catch((err) => console.error('Connection error:', err));
 
@@ -55,7 +46,7 @@ const s3 = new S3Client({
     forcePathStyle: true,
 });
 const toObjectKey = (key) => {
-    const prefix = `${process.env.B2_BUCKET_NAME}/`
+    const prefix = `${process.env.B2_BUCKET_NAME}`
     const name = key.startsWith(prefix) ? key.slice(prefix.length) : key
     // Only URL-encoded keys contain %XX; in those, "+" stands for a space
     return /%[0-9A-F]{2}/i.test(name) ? decodeURIComponent(name.replace(/\+/g, " ")) : name
@@ -124,16 +115,16 @@ app.get('/auth/google',
     passport.authenticate('google', { scope: ['profile', 'email'] }));
 
 app.get(
-    "/auth/google/callback",
-    passport.authenticate("google", {
-        failureRedirect: `${process.env.FRONTEND_URL}/login?login=failed`,
-    }),
-    (req, res) => {
-        res.redirect(`${process.env.FRONTEND_URL}/login?login=success`);
-    }
+  "/auth/google/callback",
+  passport.authenticate("google", {
+    failureRedirect: `${process.env.FRONTEND_URL}/login?login=failed`,
+  }),
+  (req, res) => {
+    res.redirect(`${process.env.FRONTEND_URL}/login?login=success`);
+  }
 )
 
-app.post('/api/auth/logout', ensureAuth, (req, res) => {
+app.post('/api/auth/logout',ensureAuth, (req, res) => {
 
     req.logout((err) => {
 
@@ -151,11 +142,7 @@ app.post('/api/auth/logout', ensureAuth, (req, res) => {
                 });
             }
 
-            res.clearCookie("ramkosh.sid", {
-                httpOnly: true,
-                secure: true,
-                sameSite: "lax"
-            });
+            res.clearCookie('connect.sid');
 
             return res.status(200).json({
                 message: 'Logout success'
@@ -169,16 +156,15 @@ app.post('/api/auth/logout', ensureAuth, (req, res) => {
 
 app.get("/api/auth/me", (req, res) => {
 
-    if (!req.isAuthenticated()) {
-        return res.status(401).json({ authenticated: false });
-    }
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ authenticated: false });
+  }
 
-    return res.json({ authenticated: true, user: req.user });
-
+  return res.json({ authenticated: true, user: req.user });
+  
 });
 
-const PORT = process.env.PORT
+const PORT =process.env.PORT
 app.listen(PORT, () => {
-    console.log(`Server is running on ${PORT}`)
+    console.log(`Server is running on ${PORT}` )
 })
-
